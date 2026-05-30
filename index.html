@@ -3,1134 +3,805 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Division Adventure — Find the Total</title>
+<title>Division Quest: The Missing Total</title>
 
 <style>
-  :root{
-    --bg1:#fef3c7;
-    --bg2:#dbeafe;
-    --card:#ffffff;
-    --ink:#1f2937;
-    --muted:#6b7280;
-    --accent:#2563eb;
-    --accent2:#f97316;
-    --good:#16a34a;
-    --bad:#dc2626;
-    --soft:#eff6ff;
-    --shadow:0 10px 25px rgba(0,0,0,.15);
-    --radius:24px;
-  }
-
-  *{box-sizing:border-box}
-
-  body{
-    margin:0;
-    font-family:"Comic Sans MS","Trebuchet MS",Arial,sans-serif;
-    color:var(--ink);
-    min-height:100vh;
-    background:
-      radial-gradient(circle at top left, #fff7ed 0, transparent 35%),
-      radial-gradient(circle at bottom right, #bfdbfe 0, transparent 35%),
-      linear-gradient(135deg,var(--bg1),var(--bg2));
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:14px;
-  }
-
-  .app{
-    width:min(1100px,100%);
-    min-height:min(720px,96vh);
-    background:rgba(255,255,255,.92);
-    border:4px solid rgba(255,255,255,.8);
-    border-radius:32px;
-    box-shadow:var(--shadow);
-    overflow:hidden;
-    position:relative;
-  }
-
-  header{
-    padding:18px 22px;
-    background:linear-gradient(90deg,#f97316,#facc15,#38bdf8);
-    color:#111827;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    flex-wrap:wrap;
-  }
-
-  .title{
-    font-size:clamp(22px,4vw,36px);
-    font-weight:900;
-    line-height:1.05;
-  }
-
-  .badge{
-    background:#fff;
-    padding:8px 14px;
-    border-radius:999px;
-    font-weight:900;
-    box-shadow:0 4px 10px rgba(0,0,0,.12);
-  }
-
-  main{
-    padding:18px;
-  }
-
-  .screen{display:none}
-  .screen.active{display:block}
-
-  .hero{
-    display:grid;
-    grid-template-columns:1.1fr .9fr;
-    gap:18px;
-    align-items:stretch;
-  }
-
-  @media(max-width:800px){
-    .hero{grid-template-columns:1fr}
-  }
-
-  .card{
-    background:var(--card);
-    border-radius:var(--radius);
-    padding:20px;
-    box-shadow:0 8px 18px rgba(0,0,0,.08);
-    border:2px solid #e5e7eb;
-  }
-
-  .big{
-    font-size:clamp(24px,5vw,44px);
-    font-weight:900;
-    margin:8px 0;
-  }
-
-  .sub{
-    font-size:clamp(16px,2.4vw,21px);
-    color:#374151;
-    line-height:1.45;
-  }
-
-  button{
-    border:0;
-    border-radius:18px;
-    padding:13px 18px;
-    font-family:inherit;
-    font-size:18px;
-    font-weight:900;
-    cursor:pointer;
-    box-shadow:0 6px 0 rgba(0,0,0,.15);
-    transition:.12s;
-  }
-
-  button:active{
-    transform:translateY(4px);
-    box-shadow:0 2px 0 rgba(0,0,0,.18);
-  }
-
-  .primary{background:#2563eb;color:white}
-  .orange{background:#f97316;color:white}
-  .green{background:#16a34a;color:white}
-  .red{background:#dc2626;color:white}
-  .light{background:#e0f2fe;color:#075985}
-  .plain{background:#f3f4f6;color:#111827}
-
-  .btnrow{
-    display:flex;
-    flex-wrap:wrap;
-    gap:10px;
-    margin-top:16px;
-  }
-
-  .world-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
-    gap:14px;
-    margin-top:16px;
-  }
-
-  .world{
-    background:#fff;
-    border:3px solid #e5e7eb;
-    border-radius:22px;
-    padding:14px;
-    cursor:pointer;
-    transition:.15s;
-    text-align:center;
-    min-height:150px;
-  }
-
-  .world:hover{
-    transform:translateY(-4px);
-    border-color:#f97316;
-    box-shadow:0 8px 18px rgba(0,0,0,.12);
-  }
-
-  .world .emoji{
-    font-size:46px;
-    margin-bottom:8px;
-  }
-
-  .world .name{
-    font-size:19px;
-    font-weight:900;
-  }
-
-  .world .desc{
-    font-size:14px;
-    color:#6b7280;
-    margin-top:6px;
-  }
-
-  .level-map{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
-    gap:12px;
-    margin-top:16px;
-  }
-
-  .level{
-    border-radius:22px;
-    background:#f8fafc;
-    border:3px solid #e5e7eb;
-    padding:14px;
-    text-align:center;
-  }
-
-  .level.unlocked{
-    background:#ecfeff;
-    border-color:#22d3ee;
-    cursor:pointer;
-  }
-
-  .level.locked{
-    opacity:.55;
-  }
-
-  .level .num{
-    font-size:34px;
-    font-weight:900;
-  }
-
-  .game-grid{
-    display:grid;
-    grid-template-columns:.95fr 1.05fr;
-    gap:18px;
-  }
-
-  @media(max-width:900px){
-    .game-grid{grid-template-columns:1fr}
-  }
-
-  .question-box{
-    background:linear-gradient(180deg,#fff,#fefce8);
-    border:3px solid #fde68a;
-    border-radius:26px;
-    padding:18px;
-  }
-
-  .storyline{
-    font-size:18px;
-    line-height:1.45;
-    color:#374151;
-  }
-
-  .clue{
-    margin:18px 0;
-    padding:18px;
-    text-align:center;
-    background:#111827;
-    color:#fff;
-    border-radius:22px;
-    font-size:clamp(28px,6vw,52px);
-    font-weight:900;
-    letter-spacing:1px;
-  }
-
-  .input-row{
-    display:flex;
-    flex-wrap:wrap;
-    gap:10px;
-    align-items:center;
-    margin-top:12px;
-  }
-
-  input{
-    font-family:inherit;
-    font-size:24px;
-    font-weight:900;
-    padding:12px 14px;
-    border:3px solid #cbd5e1;
-    border-radius:16px;
-    width:130px;
-    text-align:center;
-  }
-
-  input:focus{
-    outline:4px solid #bfdbfe;
-    border-color:#2563eb;
-  }
-
-  .mini-input{
-    width:92px;
-  }
-
-  .feedback{
-    margin-top:14px;
-    padding:13px;
-    border-radius:18px;
-    background:#f3f4f6;
-    font-size:18px;
-    font-weight:900;
-    min-height:52px;
-  }
-
-  .feedback.good{
-    background:#dcfce7;
-    color:#166534;
-  }
-
-  .feedback.bad{
-    background:#fee2e2;
-    color:#991b1b;
-  }
-
-  .visual{
-    background:linear-gradient(180deg,#eff6ff,#fff);
-    border:3px solid #bfdbfe;
-    border-radius:26px;
-    padding:16px;
-    min-height:430px;
-    position:relative;
-    overflow:hidden;
-  }
-
-  .visual-title{
-    font-size:22px;
-    font-weight:900;
-    margin-bottom:10px;
-    color:#1d4ed8;
-  }
-
-  .hidden-note{
-    height:330px;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    text-align:center;
-    color:#6b7280;
-    font-size:20px;
-    gap:10px;
-  }
-
-  .hidden-note .lock{
-    font-size:64px;
-  }
-
-  .groups{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-    gap:12px;
-    margin-top:8px;
-  }
-
-  .group{
-    background:#fff;
-    border:3px solid #dbeafe;
-    border-radius:22px;
-    padding:12px;
-    min-height:130px;
-    text-align:center;
-  }
-
-  .group-icon{
-    font-size:36px;
-  }
-
-  .group-label{
-    font-weight:900;
-    margin:4px 0 8px;
-  }
-
-  .items{
-    display:flex;
-    flex-wrap:wrap;
-    justify-content:center;
-    gap:4px;
-    font-size:28px;
-    min-height:38px;
-  }
-
-  .item{
-    animation:pop .35s ease both;
-  }
-
-  @keyframes pop{
-    from{transform:scale(.2);opacity:0}
-    to{transform:scale(1);opacity:1}
-  }
-
-  .leftover{
-    margin-top:14px;
-    background:#fff7ed;
-    border:3px dashed #fb923c;
-    border-radius:22px;
-    padding:12px;
-    text-align:center;
-  }
-
-  .working{
-    margin-top:14px;
-    background:#ecfdf5;
-    border:3px solid #86efac;
-    border-radius:20px;
-    padding:12px;
-    font-size:20px;
-    font-weight:900;
-    text-align:center;
-    color:#166534;
-  }
-
-  .progress{
-    display:flex;
-    gap:6px;
-    flex-wrap:wrap;
-    margin-top:12px;
-  }
-
-  .star{
-    width:32px;
-    height:32px;
-    border-radius:50%;
-    background:#e5e7eb;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:18px;
-    font-weight:900;
-  }
-
-  .star.done{
-    background:#fde047;
-  }
-
-  .footer{
-    position:absolute;
-    right:14px;
-    bottom:8px;
-    font-size:12px;
-    color:#6b7280;
-  }
-
-  .confetti{
-    position:absolute;
-    width:10px;
-    height:10px;
-    top:-10px;
-    animation:fall 1.5s linear forwards;
-  }
-
-  @keyframes fall{
-    to{
-      transform:translateY(760px) rotate(540deg);
-      opacity:0;
-    }
-  }
-
-  .small-note{
-    color:#6b7280;
-    font-size:14px;
-    margin-top:8px;
-  }
-
+:root{
+  --bg1:#fff7ed;--bg2:#dbeafe;--card:#fff;--ink:#1f2937;
+  --good:#16a34a;--bad:#dc2626;--blue:#2563eb;--orange:#f97316;
+  --shadow:0 10px 25px rgba(0,0,0,.15);--radius:24px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:"Comic Sans MS","Trebuchet MS",Arial,sans-serif;color:var(--ink);
+  min-height:100vh;background:radial-gradient(circle at top left,#fff7ed 0,transparent 35%),
+  radial-gradient(circle at bottom right,#bfdbfe 0,transparent 35%),
+  linear-gradient(135deg,var(--bg1),var(--bg2));
+  display:flex;align-items:center;justify-content:center;padding:12px;
+}
+.app{
+  width:min(1120px,100%);min-height:min(740px,97vh);background:rgba(255,255,255,.94);
+  border:4px solid rgba(255,255,255,.9);border-radius:32px;box-shadow:var(--shadow);
+  overflow:hidden;position:relative;
+}
+header{
+  padding:16px 22px;background:linear-gradient(90deg,#f97316,#facc15,#38bdf8);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.title{font-size:clamp(22px,4vw,36px);font-weight:900;line-height:1.05}
+.subtitle{font-size:clamp(14px,2vw,18px);font-weight:700}
+.badge{
+  background:#fff;padding:8px 14px;border-radius:999px;font-weight:900;
+  box-shadow:0 4px 10px rgba(0,0,0,.12);
+}
+main{padding:16px}
+.screen{display:none}.screen.active{display:block}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.card{
+  background:var(--card);border-radius:var(--radius);padding:20px;
+  box-shadow:0 8px 18px rgba(0,0,0,.08);border:2px solid #e5e7eb;
+}
+.big{font-size:clamp(24px,5vw,42px);font-weight:900;margin:6px 0 10px}
+.sub{font-size:clamp(16px,2.4vw,21px);color:#374151;line-height:1.45}
+button{
+  border:0;border-radius:18px;padding:12px 17px;font-family:inherit;font-size:17px;
+  font-weight:900;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.15);transition:.12s;
+}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.primary{background:#2563eb;color:white}.orange{background:#f97316;color:white}
+.green{background:#16a34a;color:white}.red{background:#dc2626;color:white}
+.light{background:#e0f2fe;color:#075985}.plain{background:#f3f4f6;color:#111827}
+.purple{background:#7c3aed;color:white}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.world-grid,.trophy-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px;
+}
+.world,.trophy-card{
+  background:#fff;border:3px solid #e5e7eb;border-radius:22px;padding:14px;text-align:center;min-height:150px;
+}
+.world{cursor:pointer;transition:.15s}
+.world:hover{transform:translateY(-4px);border-color:#f97316;box-shadow:0 8px 18px rgba(0,0,0,.12)}
+.world .emoji,.trophy-card .emoji{font-size:46px;margin-bottom:8px}
+.world .name,.trophy-card .name{font-size:19px;font-weight:900}
+.world .desc,.small-note{font-size:14px;color:#6b7280;margin-top:6px}
+.trophy-card.done{background:#fffbeb;border-color:#facc15}
+.trophy-card.todo{background:#f8fafc;opacity:.68}
+.level-map{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px;
+}
+.level{
+  border-radius:22px;background:#f8fafc;border:3px solid #e5e7eb;padding:14px;text-align:center;
+}
+.level.unlocked{background:#ecfeff;border-color:#22d3ee;cursor:pointer}
+.level.locked{opacity:.55}
+.level .num{font-size:34px;font-weight:900}
+.game-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:16px}
+@media(max-width:930px){.game-grid{grid-template-columns:1fr}}
+.question-box{
+  background:linear-gradient(180deg,#fff,#fefce8);border:3px solid #fde68a;
+  border-radius:26px;padding:16px;
+}
+.storyline{font-size:17px;line-height:1.45;color:#374151;margin-top:12px}
+.clue{
+  margin:16px 0;padding:18px 12px;text-align:center;background:#111827;color:#fff;
+  border-radius:22px;font-size:clamp(27px,5.8vw,50px);font-weight:900;letter-spacing:1px;
+}
+.input-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+input{
+  font-family:inherit;font-size:24px;font-weight:900;padding:12px 14px;border:3px solid #cbd5e1;
+  border-radius:16px;width:130px;text-align:center;background:#fff;
+}
+input:focus{outline:4px solid #bfdbfe;border-color:#2563eb}
+input:disabled{background:#e5e7eb;color:#6b7280}
+.mini-input{width:92px}
+.feedback{
+  margin-top:14px;padding:13px;border-radius:18px;background:#f3f4f6;
+  font-size:18px;font-weight:900;min-height:52px;
+}
+.feedback.good{background:#dcfce7;color:#166534}.feedback.bad{background:#fee2e2;color:#991b1b}
+.visual{
+  background:linear-gradient(180deg,#eff6ff,#fff);border:3px solid #bfdbfe;
+  border-radius:26px;padding:16px;min-height:440px;position:relative;overflow:hidden;
+}
+.visual-title{font-size:22px;font-weight:900;margin-bottom:10px;color:#1d4ed8}
+.hidden-note{
+  height:335px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;color:#6b7280;font-size:20px;gap:10px;
+}
+.hidden-note .lock{font-size:64px}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:8px}
+.group{
+  background:#fff;border:3px solid #dbeafe;border-radius:22px;padding:12px;min-height:132px;text-align:center;
+}
+.group-icon{font-size:36px}.group-label{font-weight:900;margin:4px 0 8px}
+.items{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;font-size:27px;min-height:38px}
+.item{animation:pop .35s ease both}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.leftover{
+  margin-top:14px;background:#fff7ed;border:3px dashed #fb923c;border-radius:22px;padding:12px;text-align:center;
+}
+.working{
+  margin-top:14px;background:#ecfdf5;border:3px solid #86efac;border-radius:20px;
+  padding:12px;font-size:20px;font-weight:900;text-align:center;color:#166534;line-height:1.4;
+}
+.progress{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.star{
+  width:32px;height:32px;border-radius:50%;background:#e5e7eb;display:flex;
+  align-items:center;justify-content:center;font-size:18px;font-weight:900;
+}
+.star.done{background:#fde047}
+select{
+  font-family:inherit;font-size:17px;font-weight:800;border:3px solid #cbd5e1;
+  border-radius:14px;padding:10px;background:#fff;
+}
+.super-trophy{
+  text-align:center;padding:30px;border-radius:30px;background:linear-gradient(135deg,#fef3c7,#fff,#dbeafe);
+  border:5px solid #facc15;box-shadow:0 10px 30px rgba(0,0,0,.18);margin-bottom:18px;
+}
+.super-trophy .cup{font-size:130px;animation:bounce 1s infinite alternate}
+.super-trophy .words{font-size:clamp(34px,7vw,72px);font-weight:900;color:#b45309;line-height:1.05}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+.pause-box{text-align:center;padding:30px}
+.pause-icon{font-size:100px}
+.footer{position:absolute;right:14px;bottom:8px;font-size:12px;color:#6b7280}
+.confetti{position:absolute;width:10px;height:10px;top:-10px;animation:fall 1.5s linear forwards}
+@keyframes fall{to{transform:translateY(760px) rotate(540deg);opacity:0}}
 </style>
 </head>
 
 <body>
 <div class="app">
-  <header>
-    <div>
-      <div class="title">Division Adventure</div>
-      <div class="sub">Answer first. Reveal the groups after you are correct!</div>
+<header>
+  <div>
+    <div class="title">Division Quest: The Missing Total</div>
+    <div class="subtitle">Solve first. Then unlock the equal sharing picture.</div>
+  </div>
+  <div class="badge" id="topBadge">Choose a World</div>
+</header>
+
+<main>
+<section id="startScreen" class="screen active">
+  <div class="hero">
+    <div class="card">
+      <div class="big">Choose Your Story World</div>
+      <p class="sub">Pupils solve the division clue first. The equal sharing picture appears only after the answer is correct.</p>
+      <p class="sub">Progress is saved on this device. Pupils can continue from where they stopped.</p>
+
+      <div class="btnrow">
+        <label><b>Questions per level:</b></label>
+        <select id="qCountSelect" onchange="setQuestionCount()">
+          <option value="5">5</option>
+          <option value="8" selected>8</option>
+          <option value="10">10</option>
+          <option value="12">12</option>
+        </select>
+      </div>
+
+      <div class="btnrow">
+        <button class="primary" onclick="showWorlds()">Start / Continue</button>
+        <button class="purple" onclick="showTrophyPage()">Trophy Page</button>
+        <button class="light" onclick="showHowTo()">How to Play</button>
+      </div>
     </div>
-    <div class="badge" id="topBadge">Choose a World</div>
-  </header>
 
-  <main>
-    <!-- START SCREEN -->
-    <section id="startScreen" class="screen active">
-      <div class="hero">
-        <div class="card">
-          <div class="big">Choose Your Story World</div>
-          <p class="sub">
-            Help the characters share items equally. The picture will stay hidden until you key in the answer.
-          </p>
-          <p class="sub">
-            This helps pupils solve manually before checking with the visual model.
-          </p>
-          <div class="btnrow">
-            <button class="primary" onclick="showWorlds()">Start Game</button>
-            <button class="light" onclick="showHowTo()">How to Play</button>
-          </div>
-        </div>
+    <div class="card">
+      <div class="big">Level Path</div>
+      <p class="sub">Level 1: Find the quotient</p>
+      <p class="sub">Level 2: Find quotient and remainder</p>
+      <p class="sub">Level 3: Find the total</p>
+      <p class="sub">Level 4: Find the remainder</p>
+      <p class="sub">Level 5: Boss Mission</p>
+    </div>
+  </div>
+</section>
 
-        <div class="card">
-          <div class="big">Math Skills</div>
-          <p class="sub">Level 1: Find the quotient</p>
-          <p class="sub">Level 2: Find quotient and remainder</p>
-          <p class="sub">Level 3: Find the total</p>
-          <p class="sub">Level 4: Remainder rule</p>
-          <p class="sub">Level 5: Boss Mission</p>
+<section id="howScreen" class="screen">
+  <div class="card">
+    <div class="big">How to Play</div>
+    <p class="sub">Read the division clue. Key in the answer before the picture is shown.</p>
+    <p class="sub">When correct, the game reveals the groups, items in each group, and the remainder.</p>
+    <div class="clue">___ ÷ 3 = 4 R1</div>
+    <p class="sub">Think: 3 groups of 4 make 12. Then add 1 remainder. The missing total is 13.</p>
+    <div class="btnrow">
+      <button class="primary" onclick="showWorlds()">Choose World</button>
+      <button class="plain" onclick="showScreen('startScreen')">Back</button>
+    </div>
+  </div>
+</section>
+
+<section id="worldScreen" class="screen">
+  <div class="card">
+    <div class="big">Choose Your Adventure</div>
+    <p class="sub">Completed stories are saved on this device.</p>
+    <div class="world-grid" id="worldGrid"></div>
+    <div class="btnrow">
+      <button class="plain" onclick="showScreen('startScreen')">Back</button>
+      <button class="purple" onclick="showTrophyPage()">Trophy Page</button>
+    </div>
+  </div>
+</section>
+
+<section id="levelScreen" class="screen">
+  <div class="card">
+    <div class="big" id="worldTitle">World</div>
+    <p class="sub" id="worldIntro"></p>
+    <div class="level-map" id="levelMap"></div>
+    <div class="btnrow">
+      <button class="plain" onclick="showWorlds()">Change Story World</button>
+      <button class="purple" onclick="showTrophyPage()">Trophy Page</button>
+    </div>
+  </div>
+</section>
+
+<section id="gameScreen" class="screen">
+  <div class="game-grid">
+    <div class="question-box">
+      <div class="badge" id="levelBadge">Level</div>
+      <div class="storyline" id="storyText"></div>
+      <div class="clue" id="clueText"></div>
+      <div id="answerArea"></div>
+      <div class="feedback" id="feedback">Key in your answer. The picture is locked first.</div>
+      <div class="progress" id="progressStars"></div>
+
+      <div class="btnrow">
+        <button class="orange" onclick="pauseGame()">Pause</button>
+        <button class="plain" onclick="backToLevels()">Level Map</button>
+        <button class="plain" onclick="restartQuestion()">Restart Question</button>
+      </div>
+    </div>
+
+    <div class="visual">
+      <div class="visual-title" id="visualTitle">Picture Reveal</div>
+      <div id="visualArea">
+        <div class="hidden-note">
+          <div class="lock">🔒</div>
+          <div>Answer correctly to unlock the picture.</div>
         </div>
       </div>
-    </section>
+    </div>
+  </div>
+</section>
 
-    <!-- HOW TO PLAY -->
-    <section id="howScreen" class="screen">
-      <div class="card">
-        <div class="big">How to Play</div>
-        <p class="sub">
-          Read the division clue carefully. Key in the answer before the picture is shown.
-        </p>
-        <p class="sub">
-          When you are correct, the game will reveal the groups, items in each group, and the remainder.
-        </p>
-        <p class="sub">
-          For the hardest type:
-        </p>
-        <div class="clue">___ ÷ 3 = 4 R1</div>
-        <p class="sub">
-          Think: 3 groups of 4 make 12. Then add 1 remainder. The total is 13.
-        </p>
-        <div class="btnrow">
-          <button class="primary" onclick="showWorlds()">Choose World</button>
-          <button class="plain" onclick="showScreen('startScreen')">Back</button>
-        </div>
-      </div>
-    </section>
+<section id="pauseScreen" class="screen">
+  <div class="card pause-box">
+    <div class="pause-icon">⏸️</div>
+    <div class="big">Game Paused</div>
+    <p class="sub">Take a short rest. Your progress has been saved on this device.</p>
+    <div class="btnrow" style="justify-content:center;">
+      <button class="primary" onclick="resumeGame()">Resume</button>
+      <button class="plain" onclick="showScreen('startScreen')">Main Menu</button>
+    </div>
+  </div>
+</section>
 
-    <!-- WORLD SCREEN -->
-    <section id="worldScreen" class="screen">
-      <div class="card">
-        <div class="big">Choose Your Adventure</div>
-        <div class="world-grid" id="worldGrid"></div>
-        <div class="btnrow">
-          <button class="plain" onclick="showScreen('startScreen')">Back</button>
-        </div>
-      </div>
-    </section>
+<section id="completeScreen" class="screen">
+  <div class="card" style="text-align:center;">
+    <div class="big">🎉 Story Complete! 🎉</div>
+    <p class="sub" id="completeText"></p>
+    <div style="font-size:90px;margin:20px;">🏆</div>
+    <div class="btnrow" style="justify-content:center;">
+      <button class="primary" onclick="showWorlds()">Play Another Story</button>
+      <button class="purple" onclick="showTrophyPage()">Trophy Page</button>
+    </div>
+  </div>
+</section>
 
-    <!-- LEVEL SCREEN -->
-    <section id="levelScreen" class="screen">
-      <div class="card">
-        <div class="big" id="worldTitle">World</div>
-        <p class="sub" id="worldIntro"></p>
-        <div class="level-map" id="levelMap"></div>
-        <div class="btnrow">
-          <button class="plain" onclick="showWorlds()">Change Story World</button>
-        </div>
-      </div>
-    </section>
+<section id="trophyScreen" class="screen">
+  <div class="card">
+    <div id="superTrophyArea"></div>
+    <div class="big">Trophy Page</div>
+    <p class="sub" id="trophySummary"></p>
+    <div class="trophy-grid" id="trophyGrid"></div>
+    <div class="btnrow">
+      <button class="primary" onclick="showWorlds()">Continue Playing</button>
+      <button class="plain" onclick="showScreen('startScreen')">Main Menu</button>
+      <button class="red" onclick="confirmReset()">Reset Progress</button>
+    </div>
+  </div>
+</section>
+</main>
 
-    <!-- GAME SCREEN -->
-    <section id="gameScreen" class="screen">
-      <div class="game-grid">
-        <div class="question-box">
-          <div class="badge" id="levelBadge">Level</div>
-          <div class="storyline" id="storyText"></div>
-          <div class="clue" id="clueText"></div>
-
-          <div id="answerArea"></div>
-
-          <div class="feedback" id="feedback">
-            Key in your answer. The picture is locked first.
-          </div>
-
-          <div class="progress" id="progressStars"></div>
-
-          <div class="btnrow">
-            <button class="plain" onclick="backToLevels()">Level Map</button>
-            <button class="plain" onclick="restartQuestion()">Restart Question</button>
-          </div>
-        </div>
-
-        <div class="visual">
-          <div class="visual-title" id="visualTitle">Picture Reveal</div>
-          <div id="visualArea">
-            <div class="hidden-note">
-              <div class="lock">🔒</div>
-              <div>Answer correctly to unlock the picture.</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- COMPLETE SCREEN -->
-    <section id="completeScreen" class="screen">
-      <div class="card" style="text-align:center;">
-        <div class="big">🎉 Mission Complete! 🎉</div>
-        <p class="sub" id="completeText"></p>
-        <div style="font-size:90px;margin:20px;">🏆</div>
-        <div class="btnrow" style="justify-content:center;">
-          <button class="primary" onclick="showWorlds()">Play Another Story</button>
-          <button class="orange" onclick="resetAll()">Restart Everything</button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <div class="footer">Designed by Lim Kim Sze © 2026</div>
+<div class="footer">Designed by Lim Kim Sze © 2026</div>
 </div>
 
 <script>
+const SAVE_KEY = "divisionQuestMissingTotal_save_v3";
+
 const worlds = [
-  {
-    id:"hamster",
-    name:"Hamster Snack Rescue",
-    emoji:"🐹🍪",
-    desc:"Pack snacks fairly for hungry hamsters.",
-    group:"Hamster Box",
-    groupEmoji:"🐹",
-    item:"🍪",
-    leftover:"Save-for-later Basket",
-    intro:"The hamsters are going on a picnic. Help the Snack Ranger pack snacks fairly."
-  },
-  {
-    id:"treasure",
-    name:"Treasure Chest Division",
-    emoji:"🏴‍☠️💎",
-    desc:"Put gems equally into treasure chests.",
-    group:"Treasure Chest",
-    groupEmoji:"🧰",
-    item:"💎",
-    leftover:"Loose Gems",
-    intro:"A pirate captain needs your help to pack gems equally into treasure chests."
-  },
-  {
-    id:"space",
-    name:"Space Cargo Mission",
-    emoji:"🚀🔮",
-    desc:"Load energy crystals into rockets.",
-    group:"Rocket",
-    groupEmoji:"🚀",
-    item:"🔮",
-    leftover:"Launch Pad",
-    intro:"Space cadets must load crystals equally into rockets before launch."
-  },
-  {
-    id:"candy",
-    name:"Candy Factory Packing",
-    emoji:"🍬🏭",
-    desc:"Pack sweets into candy bags.",
-    group:"Candy Bag",
-    groupEmoji:"🛍️",
-    item:"🍬",
-    leftover:"Conveyor Belt",
-    intro:"The candy factory needs your help to complete the sweet orders fairly."
-  },
-  {
-    id:"zoo",
-    name:"Zoo Feeding Time",
-    emoji:"🦁🥕",
-    desc:"Feed animals equally.",
-    group:"Animal",
-    groupEmoji:"🦁",
-    item:"🥕",
-    leftover:"Store Room",
-    intro:"The zoo is opening soon. Feed the animals fairly before visitors arrive."
-  },
-  {
-    id:"robot",
-    name:"Robot Repair Workshop",
-    emoji:"🤖🔋",
-    desc:"Give batteries equally to robots.",
-    group:"Robot",
-    groupEmoji:"🤖",
-    item:"🔋",
-    leftover:"Spare Battery Box",
-    intro:"The repair workshop needs equal batteries for every robot."
-  },
-  {
-    id:"dragon",
-    name:"Dragon Egg Rescue",
-    emoji:"🐉🥚",
-    desc:"Place dragon eggs into nests.",
-    group:"Nest",
-    groupEmoji:"🪺",
-    item:"🥚",
-    leftover:"Warm Blanket",
-    intro:"A dragon keeper needs your help to place eggs equally into warm nests."
-  },
-  {
-    id:"canteen",
-    name:"School Canteen Packing",
-    emoji:"🍱🥟",
-    desc:"Pack food into lunch boxes.",
-    group:"Lunch Box",
-    groupEmoji:"🍱",
-    item:"🥟",
-    leftover:"Serving Tray",
-    intro:"The canteen auntie needs help packing food fairly for pupils."
-  },
-  {
-    id:"train",
-    name:"Train Station Sort",
-    emoji:"🚆🧍",
-    desc:"Seat passengers in cabins.",
-    group:"Train Cabin",
-    groupEmoji:"🚆",
-    item:"🧍",
-    leftover:"Waiting Area",
-    intro:"The station master needs help seating passengers equally in train cabins."
-  },
-  {
-    id:"magic",
-    name:"Magic Potion Bottles",
-    emoji:"🧙‍♂️🧪",
-    desc:"Pour magic drops into bottles.",
-    group:"Potion Bottle",
-    groupEmoji:"🧪",
-    item:"✨",
-    leftover:"Extra Magic Drop",
-    intro:"A wizard needs help pouring magic drops equally into potion bottles."
-  }
+  {id:"hamster",name:"Hamster Snack Rescue",emoji:"🐹🍪",desc:"Pack snacks fairly for hungry hamsters.",group:"Hamster Box",groupEmoji:"🐹",item:"🍪",leftover:"Save-for-later Basket",intro:"The hamsters are going on a picnic. Help the Snack Ranger pack snacks fairly."},
+  {id:"treasure",name:"Treasure Chest Division",emoji:"🏴‍☠️💎",desc:"Put gems equally into treasure chests.",group:"Treasure Chest",groupEmoji:"🧰",item:"💎",leftover:"Loose Gems",intro:"A pirate captain needs your help to pack gems equally into treasure chests."},
+  {id:"space",name:"Space Cargo Mission",emoji:"🚀🔮",desc:"Load energy crystals into rockets.",group:"Rocket",groupEmoji:"🚀",item:"🔮",leftover:"Launch Pad",intro:"Space cadets must load crystals equally into rockets before launch."},
+  {id:"candy",name:"Candy Factory Packing",emoji:"🍬🏭",desc:"Pack sweets into candy bags.",group:"Candy Bag",groupEmoji:"🛍️",item:"🍬",leftover:"Conveyor Belt",intro:"The candy factory needs your help to complete the sweet orders fairly."},
+  {id:"zoo",name:"Zoo Feeding Time",emoji:"🦁🥕",desc:"Feed animals equally.",group:"Animal",groupEmoji:"🦁",item:"🥕",leftover:"Store Room",intro:"The zoo is opening soon. Feed the animals fairly before visitors arrive."},
+  {id:"robot",name:"Robot Repair Workshop",emoji:"🤖🔋",desc:"Give batteries equally to robots.",group:"Robot",groupEmoji:"🤖",item:"🔋",leftover:"Spare Battery Box",intro:"The repair workshop needs equal batteries for every robot."},
+  {id:"dragon",name:"Dragon Egg Rescue",emoji:"🐉🥚",desc:"Place dragon eggs into nests.",group:"Nest",groupEmoji:"🪺",item:"🥚",leftover:"Warm Blanket",intro:"A dragon keeper needs your help to place eggs equally into warm nests."},
+  {id:"canteen",name:"School Canteen Packing",emoji:"🍱🥟",desc:"Pack food into lunch boxes.",group:"Lunch Box",groupEmoji:"🍱",item:"🥟",leftover:"Serving Tray",intro:"The canteen auntie needs help packing food fairly for pupils."},
+  {id:"train",name:"Train Station Sort",emoji:"🚆🧍",desc:"Seat passengers in cabins.",group:"Train Cabin",groupEmoji:"🚆",item:"🧍",leftover:"Waiting Area",intro:"The station master needs help seating passengers equally in train cabins."},
+  {id:"magic",name:"Magic Potion Bottles",emoji:"🧙‍♂️🧪",desc:"Pour magic drops into bottles.",group:"Potion Bottle",groupEmoji:"🧪",item:"✨",leftover:"Extra Magic Drop",intro:"A wizard needs help pouring magic drops equally into potion bottles."}
 ];
 
-const levels = [
-  {
-    title:"Level 1: Fair Sharing",
-    short:"Find the quotient",
-    type:"quotient",
-    questions:[
-      {total:12, divisor:3, quotient:4, remainder:0},
-      {total:15, divisor:5, quotient:3, remainder:0},
-      {total:18, divisor:3, quotient:6, remainder:0}
-    ]
-  },
-  {
-    title:"Level 2: Leftover Trail",
-    short:"Find quotient and remainder",
-    type:"qr",
-    questions:[
-      {total:13, divisor:3, quotient:4, remainder:1},
-      {total:17, divisor:5, quotient:3, remainder:2},
-      {total:22, divisor:4, quotient:5, remainder:2}
-    ]
-  },
-  {
-    title:"Level 3: Mystery Total",
-    short:"Find the total",
-    type:"total",
-    questions:[
-      {total:13, divisor:3, quotient:4, remainder:1},
-      {total:18, divisor:4, quotient:4, remainder:2},
-      {total:23, divisor:5, quotient:4, remainder:3}
-    ]
-  },
-  {
-    title:"Level 4: Remainder Gate",
-    short:"Remainder must be smaller",
-    type:"remainder",
-    questions:[
-      {total:23, divisor:4, quotient:5, remainder:3},
-      {total:26, divisor:5, quotient:5, remainder:1},
-      {total:31, divisor:6, quotient:5, remainder:1}
-    ]
-  },
-  {
-    title:"Level 5: Boss Mission",
-    short:"Mixed questions",
-    type:"mixed",
-    questions:[
-      {total:18, divisor:3, quotient:6, remainder:0, mode:"quotient"},
-      {total:20, divisor:3, quotient:6, remainder:2, mode:"qr"},
-      {total:17, divisor:4, quotient:4, remainder:1, mode:"total"},
-      {total:29, divisor:5, quotient:5, remainder:4, mode:"remainder"},
-      {total:23, divisor:5, quotient:4, remainder:3, mode:"total"}
-    ]
-  }
-];
-
+let QUESTIONS_PER_LEVEL = 8;
+let levels = [];
 let selectedWorld = null;
 let currentLevel = 0;
 let currentQ = 0;
 let tries = 0;
-let unlockedLevel = 0;
+let unlockedByWorld = {};
+let completedWorlds = {};
 let levelCorrect = 0;
 let revealed = false;
+let lastGameScreen = "gameScreen";
 
-function showScreen(id){
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
+function defaultWorldProgress(){
+  worlds.forEach(w=>{
+    if(unlockedByWorld[w.id] === undefined) unlockedByWorld[w.id] = 0;
+    if(completedWorlds[w.id] === undefined) completedWorlds[w.id] = false;
+  });
 }
 
+function saveGame(){
+  const data = {
+    QUESTIONS_PER_LEVEL, levels, selectedWorldId:selectedWorld ? selectedWorld.id : null,
+    currentLevel, currentQ, tries, unlockedByWorld, completedWorlds, levelCorrect, revealed
+  };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+}
+
+function loadGame(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) throw new Error("No save");
+    const data = JSON.parse(raw);
+    QUESTIONS_PER_LEVEL = data.QUESTIONS_PER_LEVEL || 8;
+    levels = data.levels && data.levels.length ? data.levels : buildLevels();
+    selectedWorld = worlds.find(w=>w.id === data.selectedWorldId) || null;
+    currentLevel = data.currentLevel || 0;
+    currentQ = data.currentQ || 0;
+    tries = data.tries || 0;
+    unlockedByWorld = data.unlockedByWorld || {};
+    completedWorlds = data.completedWorlds || {};
+    levelCorrect = data.levelCorrect || 0;
+    revealed = !!data.revealed;
+    defaultWorldProgress();
+    document.getElementById("qCountSelect").value = QUESTIONS_PER_LEVEL;
+  }catch(e){
+    levels = buildLevels();
+    defaultWorldProgress();
+    saveGame();
+  }
+}
+
+function setQuestionCount(){
+  QUESTIONS_PER_LEVEL = Number(document.getElementById("qCountSelect").value);
+  levels = buildLevels();
+  currentLevel = 0; currentQ = 0; levelCorrect = 0; revealed = false;
+  saveGame();
+}
+
+function shuffle(array){
+  const a = [...array];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function buildQuestionPool({exactOnly=false}={}){
+  const pool=[];
+  for(let divisor=2;divisor<=10;divisor++){
+    for(let quotient=2;quotient<=10;quotient++){
+      const maxRemainder=exactOnly?0:divisor-1;
+      for(let remainder=0;remainder<=maxRemainder;remainder++){
+        const total=divisor*quotient+remainder;
+        pool.push({total,divisor,quotient,remainder,key:`${total}-${divisor}-${quotient}-${remainder}`});
+      }
+    }
+  }
+  return shuffle(pool);
+}
+
+function takeQuestions(pool,count,usedKeys){
+  const selected=[];
+  for(const q of pool){
+    if(selected.length>=count) break;
+    if(!usedKeys.has(q.key)){
+      selected.push(q); usedKeys.add(q.key);
+    }
+  }
+  return selected;
+}
+
+function buildLevels(){
+  const usedKeys=new Set();
+  const exactPool=buildQuestionPool({exactOnly:true});
+  const generalPool=buildQuestionPool();
+  const remainderPool=generalPool.filter(q=>q.remainder>0);
+
+  const level1=takeQuestions(exactPool,QUESTIONS_PER_LEVEL,usedKeys);
+  const level2=takeQuestions(remainderPool,QUESTIONS_PER_LEVEL,usedKeys);
+  const level3=takeQuestions(remainderPool,QUESTIONS_PER_LEVEL,usedKeys);
+  const level4=takeQuestions(remainderPool,QUESTIONS_PER_LEVEL,usedKeys);
+
+  const bossPool=shuffle([
+    ...buildQuestionPool({exactOnly:true}).map(q=>({...q,mode:"quotient"})),
+    ...buildQuestionPool().filter(q=>q.remainder>0).map(q=>({...q,mode:"qr"})),
+    ...buildQuestionPool().filter(q=>q.remainder>0).map(q=>({...q,mode:"total"})),
+    ...buildQuestionPool().filter(q=>q.remainder>0).map(q=>({...q,mode:"remainder"}))
+  ]);
+
+  const bossUsed=new Set();
+  const bossQuestions=[];
+  for(const q of bossPool){
+    const bossKey=`${q.key}-${q.mode}`;
+    if(bossQuestions.length>=QUESTIONS_PER_LEVEL) break;
+    if(!bossUsed.has(bossKey)){
+      bossQuestions.push(q); bossUsed.add(bossKey);
+    }
+  }
+
+  return [
+    {title:"Level 1: Fair Sharing",short:"Find the quotient",type:"quotient",questions:level1},
+    {title:"Level 2: Leftover Trail",short:"Find quotient and remainder",type:"qr",questions:level2},
+    {title:"Level 3: Mystery Total",short:"Find the total",type:"total",questions:level3},
+    {title:"Level 4: Remainder Gate",short:"Find the remainder",type:"remainder",questions:level4},
+    {title:"Level 5: Boss Mission",short:"Mixed questions",type:"mixed",questions:bossQuestions}
+  ];
+}
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  saveGame();
+}
+
+function showHowTo(){showScreen("howScreen")}
+
 function showWorlds(){
-  const grid = document.getElementById("worldGrid");
-  grid.innerHTML = "";
-  worlds.forEach((w, index) => {
-    const div = document.createElement("div");
-    div.className = "world";
-    div.innerHTML = `
-      <div class="emoji">${w.emoji}</div>
+  const grid=document.getElementById("worldGrid");
+  grid.innerHTML="";
+  worlds.forEach((w,index)=>{
+    const done=completedWorlds[w.id];
+    const div=document.createElement("div");
+    div.className="world";
+    div.innerHTML=`
+      <div class="emoji">${done ? "🏆" : w.emoji}</div>
       <div class="name">${w.name}</div>
-      <div class="desc">${w.desc}</div>
+      <div class="desc">${done ? "Completed!" : w.desc}</div>
     `;
-    div.onclick = () => chooseWorld(index);
+    div.onclick=()=>chooseWorld(index);
     grid.appendChild(div);
   });
-  document.getElementById("topBadge").textContent = "Choose a World";
+  document.getElementById("topBadge").textContent="Choose a World";
   showScreen("worldScreen");
 }
 
-function showHowTo(){
-  showScreen("howScreen");
-}
-
 function chooseWorld(index){
-  selectedWorld = worlds[index];
-  unlockedLevel = Number(localStorage.getItem("divisionAdventureUnlocked_" + selectedWorld.id) || 0);
-  document.getElementById("topBadge").textContent = selectedWorld.name;
+  selectedWorld=worlds[index];
+  document.getElementById("topBadge").textContent=selectedWorld.name;
+  saveGame();
   showLevelMap();
 }
 
 function showLevelMap(){
-  document.getElementById("worldTitle").textContent = selectedWorld.emoji + " " + selectedWorld.name;
-  document.getElementById("worldIntro").textContent = selectedWorld.intro;
+  if(!selectedWorld){showWorlds();return;}
+  document.getElementById("worldTitle").textContent=selectedWorld.emoji+" "+selectedWorld.name;
+  document.getElementById("worldIntro").textContent=selectedWorld.intro;
 
-  const map = document.getElementById("levelMap");
-  map.innerHTML = "";
+  const map=document.getElementById("levelMap");
+  map.innerHTML="";
+  const unlocked=unlockedByWorld[selectedWorld.id] || 0;
 
-  levels.forEach((lv, index) => {
-    const div = document.createElement("div");
-    const open = index <= unlockedLevel;
-    div.className = "level " + (open ? "unlocked" : "locked");
-    div.innerHTML = `
-      <div class="num">${open ? "⭐" : "🔒"}</div>
+  levels.forEach((lv,index)=>{
+    const open=index<=unlocked;
+    const div=document.createElement("div");
+    div.className="level "+(open?"unlocked":"locked");
+    div.innerHTML=`
+      <div class="num">${open?"⭐":"🔒"}</div>
       <div style="font-weight:900">${lv.title}</div>
       <div class="small-note">${lv.short}</div>
+      <div class="small-note">${lv.questions.length} questions</div>
     `;
-    if(open){
-      div.onclick = () => startLevel(index);
-    }
+    if(open) div.onclick=()=>startLevel(index);
     map.appendChild(div);
   });
-
   showScreen("levelScreen");
 }
 
 function startLevel(index){
-  currentLevel = index;
-  currentQ = 0;
-  levelCorrect = 0;
+  currentLevel=index; currentQ=0; levelCorrect=0; tries=0; revealed=false;
+  saveGame();
   loadQuestion();
   showScreen("gameScreen");
 }
 
 function getMode(q){
-  if(levels[currentLevel].type === "mixed") return q.mode;
+  if(levels[currentLevel].type==="mixed") return q.mode;
   return levels[currentLevel].type;
 }
 
 function loadQuestion(){
-  tries = 0;
-  revealed = false;
+  tries=0; revealed=false;
+  const level=levels[currentLevel];
+  const q=level.questions[currentQ];
+  const mode=getMode(q);
 
-  const level = levels[currentLevel];
-  const q = level.questions[currentQ];
-  const mode = getMode(q);
-
-  document.getElementById("levelBadge").textContent = level.title + ` | Question ${currentQ+1} of ${level.questions.length}`;
-  document.getElementById("storyText").textContent = makeStory(mode, q);
-  document.getElementById("clueText").textContent = makeClue(mode, q);
-  document.getElementById("feedback").className = "feedback";
-  document.getElementById("feedback").textContent = "Key in your answer. The picture is locked first.";
-  document.getElementById("visualTitle").textContent = "Picture Reveal";
-  document.getElementById("visualArea").innerHTML = `
+  document.getElementById("levelBadge").textContent=level.title+` | Question ${currentQ+1} of ${level.questions.length}`;
+  document.getElementById("storyText").textContent=makeStory(mode,q);
+  document.getElementById("clueText").textContent=makeClue(mode,q);
+  document.getElementById("feedback").className="feedback";
+  document.getElementById("feedback").textContent="Key in your answer. The picture is locked first.";
+  document.getElementById("visualTitle").textContent="Picture Reveal";
+  document.getElementById("visualArea").innerHTML=`
     <div class="hidden-note">
       <div class="lock">🔒</div>
       <div>Answer correctly to unlock the picture.</div>
     </div>
   `;
-
   makeAnswerArea(mode);
   updateStars();
+  saveGame();
 }
 
-function makeStory(mode, q){
-  const w = selectedWorld;
-
-  if(mode === "quotient"){
-    return `${w.intro} There are ${q.total} ${w.item} to share equally among ${q.divisor} ${w.group.toLowerCase()}s. Find how many each group gets.`;
-  }
-
-  if(mode === "qr"){
-    return `${w.intro} There are ${q.total} ${w.item}. Share them equally among ${q.divisor} ${w.group.toLowerCase()}s. Find how many each group gets and how many are left over.`;
-  }
-
-  if(mode === "total"){
-    return `Mystery mission! The total number of ${w.item} is hidden. You only know that when shared among ${q.divisor} ${w.group.toLowerCase()}s, each group gets ${q.quotient} and ${q.remainder} is left over. Find the missing total.`;
-  }
-
-  if(mode === "remainder"){
-    return `The gate is locked! Work out the remainder. Remember: the remainder must be smaller than the divisor.`;
-  }
-
+function makeStory(mode,q){
+  const w=selectedWorld;
+  if(mode==="quotient") return `${w.intro} There are ${q.total} ${w.item} to share equally among ${q.divisor} ${w.group.toLowerCase()}s. Find how many each group gets.`;
+  if(mode==="qr") return `${w.intro} There are ${q.total} ${w.item}. Share them equally among ${q.divisor} ${w.group.toLowerCase()}s. Find how many each group gets and how many are left over.`;
+  if(mode==="total") return `Mystery mission! The total number of ${w.item} is hidden. You only know that when shared among ${q.divisor} ${w.group.toLowerCase()}s, each group gets ${q.quotient} and ${q.remainder} is left over. Find the missing total.`;
+  if(mode==="remainder") return `The gate is locked! Work out the remainder. Remember: the remainder must be smaller than the divisor.`;
   return "";
 }
 
-function makeClue(mode, q){
-  if(mode === "quotient") return `${q.total} ÷ ${q.divisor} = ___`;
-  if(mode === "qr") return `${q.total} ÷ ${q.divisor} = ___ R ___`;
-  if(mode === "total") return `___ ÷ ${q.divisor} = ${q.quotient} R${q.remainder}`;
-  if(mode === "remainder") return `${q.total} ÷ ${q.divisor} = ${q.quotient} R ___`;
+function makeClue(mode,q){
+  if(mode==="quotient") return `${q.total} ÷ ${q.divisor} = ___`;
+  if(mode==="qr") return `${q.total} ÷ ${q.divisor} = ___ R ___`;
+  if(mode==="total") return `___ ÷ ${q.divisor} = ${q.quotient} R${q.remainder}`;
+  if(mode==="remainder") return `${q.total} ÷ ${q.divisor} = ${q.quotient} R ___`;
 }
 
 function makeAnswerArea(mode){
-  const area = document.getElementById("answerArea");
-
-  if(mode === "quotient"){
-    area.innerHTML = `
-      <div class="input-row">
-        <label><b>Answer:</b></label>
-        <input id="ansQ" type="number" inputmode="numeric" />
-        <button class="green" onclick="checkAnswer()">Check Answer</button>
-      </div>
-    `;
+  const area=document.getElementById("answerArea");
+  if(mode==="quotient"){
+    area.innerHTML=`<div class="input-row"><label><b>Answer:</b></label><input id="ansQ" type="number" inputmode="numeric"/><button id="checkBtn" class="green" onclick="checkAnswer()">Check Answer</button></div>`;
   }
-
-  if(mode === "qr"){
-    area.innerHTML = `
-      <div class="input-row">
-        <label><b>Quotient:</b></label>
-        <input id="ansQ" class="mini-input" type="number" inputmode="numeric" />
-        <label><b>Remainder:</b></label>
-        <input id="ansR" class="mini-input" type="number" inputmode="numeric" />
-        <button class="green" onclick="checkAnswer()">Check Answer</button>
-      </div>
-    `;
+  if(mode==="qr"){
+    area.innerHTML=`<div class="input-row"><label><b>Quotient:</b></label><input id="ansQ" class="mini-input" type="number" inputmode="numeric"/><label><b>Remainder:</b></label><input id="ansR" class="mini-input" type="number" inputmode="numeric"/><button id="checkBtn" class="green" onclick="checkAnswer()">Check Answer</button></div>`;
   }
-
-  if(mode === "total"){
-    area.innerHTML = `
-      <div class="input-row">
-        <label><b>Total:</b></label>
-        <input id="ansT" type="number" inputmode="numeric" />
-        <button class="green" onclick="checkAnswer()">Check Answer</button>
-      </div>
-    `;
+  if(mode==="total"){
+    area.innerHTML=`<div class="input-row"><label><b>Total:</b></label><input id="ansT" type="number" inputmode="numeric"/><button id="checkBtn" class="green" onclick="checkAnswer()">Check Answer</button></div>`;
   }
-
-  if(mode === "remainder"){
-    area.innerHTML = `
-      <div class="input-row">
-        <label><b>Remainder:</b></label>
-        <input id="ansR" type="number" inputmode="numeric" />
-        <button class="green" onclick="checkAnswer()">Check Answer</button>
-      </div>
-    `;
+  if(mode==="remainder"){
+    area.innerHTML=`<div class="input-row"><label><b>Remainder:</b></label><input id="ansR" type="number" inputmode="numeric"/><button id="checkBtn" class="green" onclick="checkAnswer()">Check Answer</button></div>`;
   }
+  const first=area.querySelector("input");
+  if(first){
+    first.addEventListener("keydown",e=>{if(e.key==="Enter") checkAnswer();});
+    setTimeout(()=>first.focus(),100);
+  }
+}
 
-  setTimeout(() => {
-    const first = area.querySelector("input");
-    if(first) first.focus();
-  }, 100);
+function disableAnswerInputs(){
+  document.querySelectorAll("#answerArea input, #answerArea #checkBtn").forEach(el=>el.disabled=true);
 }
 
 function checkAnswer(){
-  const q = levels[currentLevel].questions[currentQ];
-  const mode = getMode(q);
-  let correct = false;
+  if(revealed) return;
 
-  if(mode === "quotient"){
-    correct = Number(document.getElementById("ansQ").value) === q.quotient;
-  }
+  const q=levels[currentLevel].questions[currentQ];
+  const mode=getMode(q);
+  let correct=false;
 
-  if(mode === "qr"){
-    correct =
-      Number(document.getElementById("ansQ").value) === q.quotient &&
-      Number(document.getElementById("ansR").value) === q.remainder;
-  }
+  if(mode==="quotient") correct=Number(document.getElementById("ansQ").value)===q.quotient;
+  if(mode==="qr") correct=Number(document.getElementById("ansQ").value)===q.quotient && Number(document.getElementById("ansR").value)===q.remainder;
+  if(mode==="total") correct=Number(document.getElementById("ansT").value)===q.total;
+  if(mode==="remainder") correct=Number(document.getElementById("ansR").value)===q.remainder;
 
-  if(mode === "total"){
-    correct = Number(document.getElementById("ansT").value) === q.total;
-  }
-
-  if(mode === "remainder"){
-    correct = Number(document.getElementById("ansR").value) === q.remainder;
-  }
-
-  if(correct){
-    correctFlow(q, mode);
-  }else{
-    wrongFlow(q, mode);
-  }
+  if(correct) correctFlow(q,mode);
+  else wrongFlow(q,mode);
 }
 
-function correctFlow(q, mode){
+function correctFlow(q,mode){
   if(revealed) return;
-  revealed = true;
+  revealed=true;
   levelCorrect++;
+  disableAnswerInputs();
 
-  const fb = document.getElementById("feedback");
-  fb.className = "feedback good";
-  fb.textContent = "Correct! The picture is now unlocked.";
+  const fb=document.getElementById("feedback");
+  fb.className="feedback good";
+  fb.textContent="Correct! The picture is now unlocked.";
 
-  revealGraphic(q, mode);
+  revealGraphic(q,mode);
   updateStars();
   burstConfetti();
 
-  const area = document.getElementById("answerArea");
-  area.innerHTML += `
-    <div class="btnrow">
-      <button class="primary" onclick="nextQuestion()">Next Mission</button>
-    </div>
-  `;
+  const nextDiv=document.createElement("div");
+  nextDiv.className="btnrow";
+  nextDiv.innerHTML=`<button class="primary" onclick="nextQuestion()">Next Mission</button>`;
+  document.getElementById("answerArea").appendChild(nextDiv);
+  saveGame();
 }
 
-function wrongFlow(q, mode){
+function wrongFlow(q,mode){
   tries++;
-  const fb = document.getElementById("feedback");
-  fb.className = "feedback bad";
+  const fb=document.getElementById("feedback");
+  fb.className="feedback bad";
 
-  if(tries === 1){
-    if(mode === "total"){
-      fb.textContent = `Hint 1: There are ${q.divisor} groups.`;
-    }else{
-      fb.textContent = "Hint 1: Think about equal groups.";
-    }
-  }else if(tries === 2){
-    if(mode === "total"){
-      fb.textContent = `Hint 2: Each group has ${q.quotient}. Try ${q.divisor} × ${q.quotient}.`;
-    }else if(mode === "remainder"){
-      fb.textContent = "Hint 2: The remainder is what is left after making equal groups.";
-    }else{
-      fb.textContent = "Hint 2: Share the total equally.";
-    }
+  if(tries===1){
+    fb.textContent=mode==="total" ? `Hint 1: There are ${q.divisor} groups.` : "Hint 1: Think about equal groups.";
+  }else if(tries===2){
+    if(mode==="total") fb.textContent=`Hint 2: Each group has ${q.quotient}. Try ${q.divisor} × ${q.quotient}.`;
+    else if(mode==="remainder") fb.textContent="Hint 2: The remainder is what is left after making equal groups.";
+    else fb.textContent="Hint 2: Share the total equally.";
   }else{
-    if(mode === "total"){
-      fb.textContent = `Hint 3: ${q.divisor} × ${q.quotient} = ${q.divisor*q.quotient}. Then add ${q.remainder}.`;
-    }else{
-      fb.textContent = "Hint 3: Try drawing equal groups on paper first.";
-    }
+    if(mode==="total") fb.textContent=`Hint 3: ${q.divisor} × ${q.quotient} = ${q.divisor*q.quotient}. Then add ${q.remainder}.`;
+    else if(mode==="remainder") fb.textContent=`Hint 3: ${q.divisor} × ${q.quotient} = ${q.divisor*q.quotient}. ${q.total} - ${q.divisor*q.quotient} gives the remainder.`;
+    else fb.textContent="Hint 3: Try drawing equal groups on paper first.";
   }
+  saveGame();
 }
 
-function revealGraphic(q, mode){
-  const w = selectedWorld;
-  document.getElementById("visualTitle").textContent = `${w.name} Reveal`;
+function revealGraphic(q,mode){
+  const w=selectedWorld;
+  document.getElementById("visualTitle").textContent=`${w.name} Reveal`;
 
-  let groupsHTML = "";
+  let groupsHTML="";
+  let delayIndex=0;
+
   for(let i=1;i<=q.divisor;i++){
-    let itemsHTML = "";
+    let itemsHTML="";
     for(let j=0;j<q.quotient;j++){
-      itemsHTML += `<span class="item" style="animation-delay:${(i*j+j)*0.04}s">${w.item}</span>`;
+      itemsHTML+=`<span class="item" style="animation-delay:${delayIndex*0.035}s">${w.item}</span>`;
+      delayIndex++;
     }
-    groupsHTML += `
+    groupsHTML+=`
       <div class="group">
         <div class="group-icon">${w.groupEmoji}</div>
         <div class="group-label">${w.group} ${i}</div>
         <div class="items">${itemsHTML}</div>
-      </div>
-    `;
+      </div>`;
   }
 
-  let leftoverItems = "";
+  let leftoverItems="";
   for(let r=0;r<q.remainder;r++){
-    leftoverItems += `<span class="item" style="animation-delay:${r*0.08}s">${w.item}</span>`;
+    leftoverItems+=`<span class="item" style="animation-delay:${r*0.08}s">${w.item}</span>`;
   }
 
-  let working = "";
+  let working="";
+  if(mode==="quotient") working=`${q.total} ÷ ${q.divisor} = ${q.quotient}`;
+  else if(mode==="qr" || mode==="remainder") working=`${q.total} ÷ ${q.divisor} = ${q.quotient} R${q.remainder}`;
+  else if(mode==="total") working=`${q.divisor} groups of ${q.quotient} = ${q.divisor*q.quotient}<br>${q.divisor*q.quotient} + ${q.remainder} = ${q.total}`;
 
-  if(mode === "quotient"){
-    working = `${q.total} ÷ ${q.divisor} = ${q.quotient}`;
-  }else if(mode === "qr" || mode === "remainder"){
-    working = `${q.total} ÷ ${q.divisor} = ${q.quotient} R${q.remainder}`;
-  }else if(mode === "total"){
-    working = `${q.divisor} groups of ${q.quotient} = ${q.divisor*q.quotient}<br>${q.divisor*q.quotient} + ${q.remainder} = ${q.total}`;
-  }
-
-  document.getElementById("visualArea").innerHTML = `
+  document.getElementById("visualArea").innerHTML=`
     <div class="groups">${groupsHTML}</div>
     <div class="leftover">
       <div style="font-weight:900">${w.leftover}</div>
       <div class="items">${leftoverItems || "No leftover"}</div>
     </div>
-    <div class="working">${working}</div>
-  `;
+    <div class="working">${working}</div>`;
 }
 
 function nextQuestion(){
-  const level = levels[currentLevel];
-
-  if(currentQ < level.questions.length - 1){
+  const level=levels[currentLevel];
+  if(currentQ<level.questions.length-1){
     currentQ++;
+    revealed=false;
     loadQuestion();
   }else{
     completeLevel();
   }
+  saveGame();
 }
 
 function completeLevel(){
-  if(currentLevel >= unlockedLevel && unlockedLevel < levels.length - 1){
-    unlockedLevel++;
-    localStorage.setItem("divisionAdventureUnlocked_" + selectedWorld.id, unlockedLevel);
+  const worldId=selectedWorld.id;
+  if(currentLevel>=unlockedByWorld[worldId] && unlockedByWorld[worldId]<levels.length-1){
+    unlockedByWorld[worldId]++;
   }
 
-  if(currentLevel === levels.length - 1){
-    document.getElementById("completeText").textContent =
-      `You completed ${selectedWorld.name}. You are a Division Detective!`;
+  if(currentLevel===levels.length-1){
+    completedWorlds[worldId]=true;
+    unlockedByWorld[worldId]=levels.length-1;
+    document.getElementById("completeText").textContent=`You completed ${selectedWorld.name}. This story has been added to your Trophy Page!`;
+    saveGame();
     burstConfetti();
     showScreen("completeScreen");
   }else{
+    saveGame();
     showLevelMap();
   }
 }
 
 function updateStars(){
-  const level = levels[currentLevel];
-  const div = document.getElementById("progressStars");
-  div.innerHTML = "";
+  const level=levels[currentLevel];
+  const div=document.getElementById("progressStars");
+  div.innerHTML="";
   for(let i=0;i<level.questions.length;i++){
-    const star = document.createElement("div");
-    star.className = "star " + (i < levelCorrect ? "done" : "");
-    star.textContent = i < levelCorrect ? "★" : "";
+    const star=document.createElement("div");
+    star.className="star "+(i<levelCorrect?"done":"");
+    star.textContent=i<levelCorrect?"★":"";
     div.appendChild(star);
   }
 }
 
-function backToLevels(){
-  showLevelMap();
+function backToLevels(){saveGame();showLevelMap()}
+function restartQuestion(){loadQuestion()}
+
+function pauseGame(){
+  lastGameScreen="gameScreen";
+  saveGame();
+  showScreen("pauseScreen");
 }
 
-function restartQuestion(){
-  loadQuestion();
+function resumeGame(){
+  showScreen(lastGameScreen);
 }
 
-function resetAll(){
-  worlds.forEach(w => localStorage.removeItem("divisionAdventureUnlocked_" + w.id));
-  unlockedLevel = 0;
-  selectedWorld = null;
-  document.getElementById("topBadge").textContent = "Choose a World";
-  showScreen("startScreen");
+function showTrophyPage(){
+  const completedCount=worlds.filter(w=>completedWorlds[w.id]).length;
+  const allDone=completedCount===worlds.length;
+
+  document.getElementById("trophySummary").textContent=`Completed stories: ${completedCount} out of ${worlds.length}`;
+
+  document.getElementById("superTrophyArea").innerHTML=allDone ? `
+    <div class="super-trophy">
+      <div class="cup">🏆</div>
+      <div class="words">YOU ARE A GREAT DIVISOR!</div>
+    </div>
+  ` : "";
+
+  const grid=document.getElementById("trophyGrid");
+  grid.innerHTML="";
+
+  worlds.forEach(w=>{
+    const done=completedWorlds[w.id];
+    const div=document.createElement("div");
+    div.className="trophy-card "+(done?"done":"todo");
+    div.innerHTML=`
+      <div class="emoji">${done?"🏆":w.emoji}</div>
+      <div class="name">${w.name}</div>
+      <div class="small-note">${done?"Completed":"Not completed yet"}</div>
+    `;
+    grid.appendChild(div);
+  });
+
+  if(allDone) burstConfetti();
+  showScreen("trophyScreen");
+}
+
+function confirmReset(){
+  if(confirm("Reset all saved progress on this device?")){
+    localStorage.removeItem(SAVE_KEY);
+    QUESTIONS_PER_LEVEL=8;
+    selectedWorld=null;
+    currentLevel=0;currentQ=0;tries=0;levelCorrect=0;revealed=false;
+    unlockedByWorld={};completedWorlds={};
+    levels=buildLevels();
+    defaultWorldProgress();
+    saveGame();
+    document.getElementById("qCountSelect").value=8;
+    document.getElementById("topBadge").textContent="Choose a World";
+    showScreen("startScreen");
+  }
 }
 
 function burstConfetti(){
-  const app = document.querySelector(".app");
-  const colours = ["#f97316","#22c55e","#3b82f6","#eab308","#ec4899","#8b5cf6"];
-  for(let i=0;i<40;i++){
-    const c = document.createElement("div");
-    c.className = "confetti";
-    c.style.left = Math.random()*100 + "%";
-    c.style.background = colours[Math.floor(Math.random()*colours.length)];
-    c.style.animationDelay = Math.random()*.4 + "s";
-    c.style.transform = `rotate(${Math.random()*180}deg)`;
+  const app=document.querySelector(".app");
+  const colours=["#f97316","#22c55e","#3b82f6","#eab308","#ec4899","#8b5cf6"];
+  for(let i=0;i<42;i++){
+    const c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=Math.random()*100+"%";
+    c.style.background=colours[Math.floor(Math.random()*colours.length)];
+    c.style.animationDelay=Math.random()*.4+"s";
+    c.style.transform=`rotate(${Math.random()*180}deg)`;
     app.appendChild(c);
     setTimeout(()=>c.remove(),1900);
   }
 }
+
+loadGame();
 </script>
 </body>
 </html>
