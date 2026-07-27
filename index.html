@@ -149,6 +149,35 @@ button:disabled{
 .purple{background:var(--purple);color:white}
 .gold{background:#facc15;color:#78350f}
 
+.hold-reset{
+  --hold-progress:0%;
+  min-width:260px;
+  background:
+    linear-gradient(
+      90deg,
+      #7f1d1d 0,
+      #7f1d1d var(--hold-progress),
+      var(--red) var(--hold-progress),
+      var(--red) 100%
+    );
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+.hold-reset.holding{
+  box-shadow:0 2px 0 rgba(0,0,0,.18);
+  transform:translateY(4px);
+}
+
+.reset-note{
+  flex-basis:100%;
+  color:#7f1d1d;
+  font-size:14px;
+  font-weight:800;
+  line-height:1.4;
+}
+
 .btnrow{
   display:flex;
   flex-wrap:wrap;
@@ -770,7 +799,22 @@ input:disabled{
     <div class="btnrow">
       <button class="primary" onclick="showWorlds()">Continue Playing</button>
       <button class="plain" onclick="showScreen('startScreen')">Main Menu</button>
-      <button class="red" onclick="confirmReset()">Reset Progress</button>
+      <button
+        class="red hold-reset"
+        id="resetProgressBtn"
+        aria-describedby="resetStatus"
+        onpointerdown="startResetHold(event)"
+        onpointerup="cancelResetHold()"
+        onpointerleave="cancelResetHold()"
+        onpointercancel="cancelResetHold()"
+        onkeydown="startResetKeyHold(event)"
+        onkeyup="cancelResetKeyHold(event)"
+        onblur="cancelResetHold()"
+        oncontextmenu="return false"
+      >Hold 5 Seconds to Reset</button>
+      <div class="reset-note" id="resetStatus" role="status" aria-live="polite">
+        Hold the button for 5 seconds to clear all progress and reset every streak.
+      </div>
     </div>
   </div>
 </section>
@@ -960,6 +1004,10 @@ let revealed = false;
 let streak = 0;
 let levels = [];
 let lastFinalTrophyPlayed = false;
+const RESET_HOLD_MS = 5000;
+let resetHoldTimer = null;
+let resetHoldFrame = null;
+let resetHoldStartedAt = 0;
 
 function unlockSound(){
   const sounds = [
@@ -1767,31 +1815,121 @@ function storyPercent(worldId){
   return Math.round((p.completedLevels / 5) * 100);
 }
 
-function confirmReset(){
-  if(confirm("Reset all saved progress on this device?")){
-    localStorage.removeItem(SAVE_KEY);
-    state = {
-      difficulty:"intermediate",
-      stories:{},
-      soundUnlocked:false,
-      muted:false
-    };
-    ensureStoryProgress();
-    selectedWorld = null;
-    currentLevel = 0;
-    currentQ = 0;
-    tries = 0;
-    levelCorrect = 0;
-    revealed = false;
-    streak = 0;
-    levels = [];
-    lastFinalTrophyPlayed = false;
-    saveGame();
-    updateChallengeCards();
-    updateSoundButtons();
-    document.getElementById("topBadge").textContent = "Choose a World";
-    showScreen("startScreen");
+function startResetKeyHold(event){
+  if(event.repeat) return;
+  if(event.key !== " " && event.key !== "Enter") return;
+  startResetHold(event);
+}
+
+function startResetHold(event){
+  if(event && event.pointerType === "mouse" && event.button !== 0) return;
+  if(resetHoldTimer) return;
+  if(event) event.preventDefault();
+
+  const btn = document.getElementById("resetProgressBtn");
+  const status = document.getElementById("resetStatus");
+  if(!btn || !status) return;
+
+  resetHoldStartedAt = performance.now();
+  btn.classList.add("holding");
+  status.textContent = "Keep holding… 5 seconds remaining.";
+  updateResetHold();
+
+  resetHoldTimer = setTimeout(()=>{
+    resetHoldTimer = null;
+    completeReset();
+  }, RESET_HOLD_MS);
+}
+
+function updateResetHold(){
+  const btn = document.getElementById("resetProgressBtn");
+  const status = document.getElementById("resetStatus");
+  if(!btn || !status || !resetHoldStartedAt) return;
+
+  const elapsed = Math.min(performance.now() - resetHoldStartedAt, RESET_HOLD_MS);
+  const percent = (elapsed / RESET_HOLD_MS) * 100;
+  const secondsLeft = Math.max(1, Math.ceil((RESET_HOLD_MS - elapsed) / 1000));
+
+  btn.style.setProperty("--hold-progress", `${percent}%`);
+  btn.textContent = `Keep Holding… ${secondsLeft}`;
+  status.textContent = `Keep holding… ${secondsLeft} ${secondsLeft === 1 ? "second" : "seconds"} remaining.`;
+
+  if(elapsed < RESET_HOLD_MS){
+    resetHoldFrame = requestAnimationFrame(updateResetHold);
   }
+}
+
+function cancelResetKeyHold(event){
+  if(event.key !== " " && event.key !== "Enter") return;
+  cancelResetHold();
+}
+
+function cancelResetHold(){
+  if(!resetHoldTimer && !resetHoldStartedAt) return;
+
+  if(resetHoldTimer){
+    clearTimeout(resetHoldTimer);
+    resetHoldTimer = null;
+  }
+  if(resetHoldFrame){
+    cancelAnimationFrame(resetHoldFrame);
+    resetHoldFrame = null;
+  }
+
+  resetHoldStartedAt = 0;
+  const btn = document.getElementById("resetProgressBtn");
+  const status = document.getElementById("resetStatus");
+  if(btn){
+    btn.classList.remove("holding");
+    btn.style.setProperty("--hold-progress", "0%");
+    btn.textContent = "Hold 5 Seconds to Reset";
+  }
+  if(status){
+    status.textContent = "Reset cancelled. Hold for the full 5 seconds to clear all progress and reset every streak.";
+  }
+}
+
+function completeReset(){
+  if(resetHoldFrame){
+    cancelAnimationFrame(resetHoldFrame);
+    resetHoldFrame = null;
+  }
+  resetHoldStartedAt = 0;
+
+  localStorage.removeItem(SAVE_KEY);
+  state = {
+    difficulty:"intermediate",
+    stories:{},
+    soundUnlocked:false,
+    muted:false
+  };
+  ensureStoryProgress();
+  selectedWorld = null;
+  currentLevel = 0;
+  currentQ = 0;
+  tries = 0;
+  levelCorrect = 0;
+  revealed = false;
+  streak = 0;
+  levels = [];
+  lastFinalTrophyPlayed = false;
+  saveGame();
+  updateChallengeCards();
+  updateSoundButtons();
+
+  const btn = document.getElementById("resetProgressBtn");
+  const status = document.getElementById("resetStatus");
+  if(btn){
+    btn.classList.remove("holding");
+    btn.style.setProperty("--hold-progress", "0%");
+    btn.textContent = "Hold 5 Seconds to Reset";
+  }
+  if(status){
+    status.textContent = "All progress and streaks have been cleared.";
+  }
+
+  document.getElementById("topBadge").textContent = "Progress Cleared ✓";
+  showScreen("startScreen");
 }
 
 function burstConfetti(){
